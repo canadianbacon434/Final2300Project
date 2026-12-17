@@ -57,54 +57,53 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding-bottom:30px}
 </style>
 </head>
 <body>
+<body>
 <header><div>
-<h1>Dynamic Graph Coloring for Adaptive Skill Trees with Conditional Anti-Requisite Constraints</h1>
-<div class="meta">Author: <b>Gavin Walburger</b> &nbsp;|&nbsp; Course: <b>Final Project 2300</b> (Discrete Structures)</div>
+<h1>Dynamic Graph Coloring for Adaptive Skill Trees</h1>
+<div class="meta">Gavin Walburger &nbsp;|&nbsp; Final Project 2300 (Discrete Structures)</div>
 </div></header>
 <main>
 
 <section class="card">
-<h2>The Big Idea: A Graph That Changes Its Own Rules</h2>
-<p>Many games let you pick a few skills and then lock you out of others. Fire might forbid Ice until you prove you have mastered Fire. That is a graph problem hiding in plain sight, and this page lets you play with it before we study it.</p>
-<p class="note"><b>Project focus.</b> Discrete math domain: <b>Graph Theory</b> (graph coloring and constraint graphs). AI application: <b>knowledge-graph retrieval (Graph-RAG) and AI-agent permission control</b>, an extension of Track 1. A skill tree is the teaching model; Sections 2 to 4 carry the same structure into computing and AI. The deliverable is this interactive page plus a short in-class presentation.</p>
-<p>We model the whole skill system as a <b>time-dependent constrained graph</b>:</p>
+<h2>The Idea</h2>
+<p>In many games, picking one skill locks you out of another. Fire might block Ice until you finish Fire. That is a graph problem. Try the tree below first, then read how it works.</p>
+<p class="note"><b>Topic:</b> graph theory (graph coloring). <b>Applications:</b> access control and AI retrieval.</p>
+<p>The skill system is a graph that changes over time:</p>
 <div class="eq"><i>G</i>(<i>t</i>) = (<i>V</i>, <i>E</i><sub>prereq</sub>, <i>E</i><sub>conflict</sub>(<i>t</i>))</div>
-<p>In plain English:</p>
 <ul>
-<li><b><i>V</i> (vertices)</b> are the skills: six branches (Fire, Ice, Earth, Storm, Light, Dark) with four nodes each (Tier I, II, III and a Dual Mastery node), plus one finisher, Elemental Convergence. That makes 25 vertices.</li>
-<li><b><i>E</i><sub>prereq</sub> (prerequisite edges)</b> say “you need this first.” Each branch is a single-parent chain, and Dual Mastery nodes act as bridges to the sister branch.</li>
-<li><b><i>E</i><sub>conflict</sub>(<i>t</i>) (anti-requisite edges)</b> say “you cannot have both of these right now.” The <i>(t)</i> is the twist: an edge can switch off as your progress changes. Formally, an edge <i>e</i> ∉ <i>E</i><sub>conflict</sub>(<i>t</i>) once its release condition is met.</li>
+<li><b><i>V</i></b> is the set of skills: six branches (Fire, Ice, Earth, Storm, Light, Dark) with four nodes each, plus one final skill. That is 25 vertices.</li>
+<li><b><i>E</i><sub>prereq</sub></b> means “you need this first.” Each branch is a chain.</li>
+<li><b><i>E</i><sub>conflict</sub>(<i>t</i>)</b> means “you can't have both right now.” An edge switches off once its release condition is met, so the edge set changes over time.</li>
 </ul>
-<h3>Valid states are proper colorings</h3>
-<p>In ordinary graph coloring, adjacent vertices must get different colors. We keep that spirit. Each vertex is assigned one of five states (<i>colors</i>): Unlocked, Available, Bridge-Deactivated, Conflict-Locked or Prereq-Locked. A character build is <b>valid</b> when no two vertices joined by an <i>active</i> conflict edge are both Unlocked. This follows the dynamic-coloring tradition of Brélaz [1] and the local-consistency ideas in constraint processing [2]. Because only the neighbors of a clicked skill can be affected, each click needs a local check of that skill’s neighborhood, costing <i>O</i>(deg(<i>v</i>)), not a rescan of all 25 nodes. In this tree a Tier I node has at most 5 conflict neighbors, so checks are effectively constant time.</p>
+<h3>Valid builds are proper colorings</h3>
+<p>In ordinary graph coloring, neighbors can't share a color. Here each skill is in one of five states: Unlocked, Available, Bridge-Deactivated, Conflict-Locked or Prereq-Locked. A build is valid when no active conflict edge joins two Unlocked skills [1], [2]. Unlocking a skill only affects its neighbors, so each click checks deg(<i>v</i>) edges instead of the whole graph. A Tier I node has at most 5 conflict neighbors.</p>
 </section>
 
 <section class="dark" aria-labelledby="s1">
-<h2 id="s1">Section 1: The Interactive Skill Tree</h2>
-<div style="color:#9fb0c6;font-size:15px">Click a node to spend a point. Click a locked node to learn why it is locked. Start with any Tier I. Finish its branch through Dual Mastery to open its sister, finish both, then pick one new pair.</div>
+<h2 id="s1">Section 1: The Skill Tree</h2>
+<div style="color:#9fb0c6;font-size:15px">Click a node to spend a point. Click a locked node to see why it is locked. Start with any Tier I skill and finish its branch to open its sister branch. Finish both, then pick a new pair.</div>
 <div class="hud ui">
-<div><label for="lvl">Current Level</label><b id="lv">1</b></div>
-<div><label>Available Skill Points</label><b id="pt">1</b></div>
+<div><label for="lvl">Level</label><b id="lv">1</b></div>
+<div><label>Points available</label><b id="pt">1</b></div>
 <div><label>Spent</label><b id="sp">0</b></div>
 <div><label for="lvl">Level slider (1–26)</label><input id="lvl" type="range" min="1" max="26" value="1"></div>
 <button id="reset">Reset Tree</button>
 </div>
 <div class="scroll"><svg id="tree" viewBox="0 0 950 520" role="group" aria-label="Skill tree"></svg></div>
-<div style="font-size:13.5px;color:#8ea0b8;margin-top:4px">Gold links are Dual Mastery bridges. The ✕ marks the sister conflict edge. The 12 cross-pair conflict edges are listed in the inspector to keep the canvas readable.</div>
-<div id="msg" role="status" aria-live="polite">Pick any Tier I skill to begin. Your first choice activates conflict edges against its sister branch and the other two pairs.</div>
-<button id="tog" aria-expanded="false" aria-controls="drawer">Show Discrete Math &amp; Runtime Verification Inspector</button>
+<div style="font-size:13.5px;color:#8ea0b8;margin-top:4px">Gold dotted lines are Dual Mastery bridges. ✕ marks the sister conflict. The other 12 conflict edges are in the inspector.</div>
+<div id="msg" role="status" aria-live="polite">Pick any Tier I skill to start.</div>
+<button id="tog" aria-expanded="false" aria-controls="drawer">Show Inspector</button>
 <div id="drawer">
-<h3>Live state counts (vertices <i>v</i> ∈ <i>V</i>, 25 total)</h3><div class="chips" id="counts"></div>
-<h3>Dynamic edge status, <i>E</i><sub>conflict</sub>(<i>t</i>)</h3><div class="eg" id="edges"></div>
-<h3>Deterministic verification log (latest first)</h3><ul id="log"></ul>
+<h3>State counts (25 nodes)</h3><div class="chips" id="counts"></div>
+<h3>Conflict edges</h3><div class="eg" id="edges"></div>
+<h3>Log (newest first)</h3><ul id="log"></ul>
 </div>
 </section>
 
 <section class="card">
-<h2>Section 2: A Practical Use in Computer Science</h2>
-<p>The same structure solves <b>Dynamic Role-Based Access Control (RBAC) with Conditional Separation-of-Duty (SoD) overrides</b>. Replace skills with permissions and roles. Prerequisite edges become “you must hold the base role first” (an Ops Engineer role comes before Production Deployer). Conflict edges become separation-of-duty rules: nobody should be both <i>Code Author</i> and <i>Production Deployer</i>, or both <i>Invoice Creator</i> and <i>Payment Approver</i>, because that would let one person push unreviewed work or approve their own payment.</p>
-<p>Early in an employee’s workflow those conflict edges are <b>active</b>. Later, a verified bridge node, such as a completed audit or certification, can deactivate one specific edge, so <i>e</i> ∉ <i>E</i><sub>conflict</sub>(<i>t</i>). The safety rule never loosens. It is still “no active conflict edge may join two granted permissions.” Only the edge set changes, and it changes because of a recorded, checkable event.</p>
-<p>Every grant request is checked against the requested role’s neighborhood only: its parent role and its few conflict neighbors. That keeps authorization checks fast, deterministic and easy to log for auditors.</p>
+<h2>Section 2: Use in Computer Science</h2>
+<p>The same structure works for role-based access control. Skills become roles. A prerequisite means you need a base role first (Ops Engineer before Production Deployer). Conflicts are separation-of-duty rules: one person shouldn't be both <i>Code Author</i> and <i>Production Deployer</i>, or both <i>Invoice Creator</i> and <i>Payment Approver</i>.</p>
+<p>At first those conflicts are active. Later, a recorded event such as a passed audit can switch one off. The safety rule never changes: no active conflict edge may join two granted roles. Each grant only checks the role's parent and its few conflict neighbors, so it is fast and easy to log.</p>
 <figure>
 <svg viewBox="0 0 760 290" width="100%" role="img" aria-label="Static RBAC graph with one active and one deactivated conflict edge" font-family="Avenir Next,Segoe UI,system-ui,sans-serif" font-size="14">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
@@ -125,24 +124,24 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding-bottom:30px}
 <text x="165" y="237" fill="#64748b">SoD Audit (pending)</text><text x="502" y="237">SoD Audit Certified</text></g>
 <g font-size="12.5" fill="#475569"><text x="303" y="102" fill="#b91c1c" font-weight="700">active</text><text x="693" y="102" fill="#64748b" font-weight="700">deactivated</text></g>
 </svg>
-<figcaption><b>Figure 1.</b> A static RBAC graph. Solid arrows are prerequisite edges. On the left, the red dashed conflict edge is <b>active</b>, so Production Deployer is Conflict-Locked (red) while the user holds Code Author. On the right, a completed audit bridge has <b>deactivated</b> the conflict edge (gray dotted), so Payment Approver is Bridge-Deactivated (amber, dashed) and can be granted. Green nodes are granted roles; the grey dashed node is a bridge not yet earned.</figcaption>
+<figcaption><b>Figure 1.</b> Solid arrows are prerequisites. On the left, the conflict edge is active, so Production Deployer is locked while the user holds Code Author. On the right, a passed audit has deactivated the edge, so Payment Approver can be granted.</figcaption>
 </figure>
 </section>
 
 <section class="card">
-<h2>Section 3: Real-World Uses (Beyond Games)</h2>
-<div class="app" style="--c:#2563eb"><h3>Wireless spectrum and dynamic channel allocation</h3>
-<p>In 5G and Wi-Fi mesh networks, access points are vertices, radio channels are colors, and an edge means “these two would interfere.” As devices move or beamforming narrows a signal, interference edges appear and vanish, so the coloring must be repaired locally rather than recomputed for the whole network.</p></div>
-<div class="app" style="--c:#16a34a"><h3>Compiler register allocation with live-range splitting</h3>
-<p>A compiler colors an interference graph so that variables alive at the same time use different CPU registers. When no coloring fits, the compiler inserts spill or copy instructions that split a variable’s live range. This removes interference edges, which is the same move as a bridge node deactivating a conflict edge. Brélaz’s ordering ideas [1] are the ancestors of many allocation heuristics.</p></div>
-<div class="app" style="--c:#d97706"><h3>Cloud deployment and blue/green migrations</h3>
-<p>During a zero-downtime release, the old (blue) and new (green) versions of a service must not both write to the same database schema. That is a conflict edge. Once a migration-bridge check passes, for example after data is verified in sync, the edge is deactivated and traffic can shift safely. The pipeline verifies only the affected service’s neighbors.</p></div>
+<h2>Section 3: Other Real-World Uses</h2>
+<div class="app" style="--c:#2563eb"><h3>Wireless channel assignment</h3>
+<p>Access points are vertices, channels are colors, and an edge means two access points would interfere. When devices move, edges appear and disappear, so the network fixes the coloring locally instead of redoing all of it.</p></div>
+<div class="app" style="--c:#16a34a"><h3>Compiler register allocation</h3>
+<p>A compiler colors a graph so that variables alive at the same time get different registers. If there aren't enough registers, it splits a variable's live range, which removes an edge. That is the same move as a bridge node switching off a conflict [1].</p></div>
+<div class="app" style="--c:#d97706"><h3>Blue/green deployments</h3>
+<p>During a release, the old and new versions of a service shouldn't both write to the same schema. That is a conflict edge. Once the data is verified in sync, the edge turns off and traffic can move to the new version.</p></div>
 </section>
 
 <section class="card">
-<h2>Section 4: The AI Application and Its Math</h2>
-<p><b>Graph-RAG</b> systems store facts as a knowledge graph. Entities are vertices and relations are edges. To answer a question, the system finds the entities in the query, then walks outward with breadth-first search (BFS) to collect a small subgraph that is handed to a language model as context [3], [4]. Two things can go wrong. Retrieved facts may <b>contradict</b> each other, which invites hallucinated answers, and an <b>AI agent</b> that can call tools (draft a payment, approve a payment) may be given permissions that should never be combined.</p>
-<p>Our structure handles both. Let each fact (or tool permission) be a vertex. A contradiction between two claims is a conflict edge in <i>E</i><sub>conflict</sub>(<i>t</i>). While the edge is active, the retriever may place at most one endpoint in the context window. A <b>bridge vertex</b>, such as a verified notice that one source supersedes another, deactivates the edge, and the newer claim can then be used without ambiguity. For agents, the edges are separation-of-duty rules as in Section 2.</p>
+<h2>Section 4: The AI Application</h2>
+<p><b>Graph-RAG</b> stores facts as a knowledge graph. To answer a question, it finds the entities in the query, walks outward with breadth-first search, and gives the nearby facts to a language model as context [3], [4]. Two problems can come up. Retrieved facts can contradict each other, and an AI agent with tools can be given permissions that should never be combined.</p>
+<p>Both fit our model. Each fact or permission is a vertex, and a contradiction is a conflict edge. While the edge is active, at most one endpoint goes into the context. A bridge vertex, such as a verified notice that one source replaces another, deactivates the edge so the newer fact can be used. For agents, the edges are the separation-of-duty rules from Section 2.</p>
 <figure>
 <svg viewBox="0 0 760 250" width="100%" role="img" aria-label="Graph-RAG retrieval with a conflict edge deactivated by a bridge" font-family="Avenir Next,Segoe UI,system-ui,sans-serif" font-size="13.5">
 <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker><marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d99a00"/></marker></defs>
@@ -155,26 +154,26 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding-bottom:30px}
 <text x="360" y="186">Claim B: “recalled” (2023)</text><text x="360" y="202" font-size="12">sent to the model</text><text x="642" y="123">Bridge: verified notice</text><text x="642" y="140" font-size="12">“B supersedes A”</text>
 <text x="395" y="100" fill="#64748b" font-weight="700" font-size="12.5">deactivated</text><text x="395" y="140" fill="#b45309" font-size="12.5">bridge</text></g>
 </svg>
-<figcaption><b>Figure 2.</b> A tiny Graph-RAG subgraph. BFS from the query reaches two contradictory claims joined by a conflict edge. Before the bridge, that edge is active and only one claim may enter the context. After the verified notice, the edge is deactivated (gray dotted), Claim A is marked superseded (amber) and Claim B is used (green).</figcaption>
+<figcaption><b>Figure 2.</b> A small Graph-RAG example. Two claims contradict each other, so only one can enter the context. A verified notice that Claim B replaces Claim A deactivates the edge, and Claim B is used.</figcaption>
 </figure>
-<h3>Why local checking is enough</h3>
-<p><b>Claim.</b> Suppose a coloring is <i>proper</i> for <i>G</i>(<i>t</i>) (no active conflict edge has two Unlocked endpoints). If we unlock a vertex <i>v</i> only after confirming that its parent is Unlocked and that every active conflict neighbor is not Unlocked, the new coloring is still proper.</p>
-<p><b>Proof.</b> Induct on the number of unlocks. The empty build is proper (base case). In the step, only <i>v</i> changed color, so a new violation would need an active conflict edge with <i>v</i> as an endpoint and its other end Unlocked. Our check rules out exactly those edges, and it looks at deg(<i>v</i>) of them, so the cost is <i>O</i>(deg(<i>v</i>)). Edges not touching <i>v</i> are unchanged. Unlocking may also deactivate edges, so <i>E</i><sub>conflict</sub>(<i>t</i>+1) ⊆ <i>E</i><sub>conflict</sub>(<i>t</i>); removing edges cannot create a violation. ∎</p>
-<p><b>Acyclicity.</b> Every prerequisite edge goes from Tier <i>k</i> to Tier <i>k</i>+1, so numbering the tiers gives a topological order and <i>E</i><sub>prereq</sub> contains no cycle. <b>Size.</b> There are 6 · 4 + 1 = 25 vertices, so the full tree costs 25 points. Each Tier I node has 1 sister edge and 4 cross-pair edges, so deg ≤ 5 and a check is <i>O</i>(1) here.</p>
-<h3>Why this matters</h3>
-<p>Language models answer from whatever context they are given, so contradictory context is a direct path to confident wrong answers. Tool-using agents act on real systems, so a bad permission mix causes real harm. A small, deterministic, auditable check that runs on each retrieval or grant gives a safety guarantee that does not depend on the model behaving well.</p>
+<h3>Why a local check is enough</h3>
+<p><b>Claim.</b> Say a coloring is proper for <i>G</i>(<i>t</i>). If we unlock <i>v</i> only when its parent is Unlocked and none of its active conflict neighbors are Unlocked, the coloring stays proper.</p>
+<p><b>Proof.</b> Use induction on the number of unlocks. The empty build is proper. In the step, only <i>v</i> changes, so a new violation would need an active conflict edge from <i>v</i> to an Unlocked vertex. The check rules out exactly those edges, and it looks at deg(<i>v</i>) of them, so it costs <i>O</i>(deg(<i>v</i>)). Unlocking may also remove edges, and removing edges can't create a violation. ∎</p>
+<p><b>No cycles.</b> Every prerequisite edge goes from Tier <i>k</i> to Tier <i>k</i>+1, so the tiers give a topological order. <b>Size.</b> 6 · 4 + 1 = 25 vertices. A Tier I node has 1 sister edge and 4 cross-pair edges, so deg ≤ 5.</p>
+<h3>Why it matters</h3>
+<p>A language model answers from whatever context it gets, so contradictory context leads to confident wrong answers. A small check that runs on every retrieval or grant gives a safety guarantee that doesn't depend on the model.</p>
 </section>
 
 <section class="card">
-<h2>Section 5: Reflection and Takeaways</h2>
-<p><b>Why this topic:</b> skill trees are a familiar way to see a graph with rules that change over time. <b>Where discrete math shows up:</b> graph coloring, adjacency and degree, DAG ordering and an induction proof. <b>What was challenging:</b> defining exactly when each conflict edge deactivates so that every state stays valid. <b>What I learned:</b> a global rule can be enforced with a purely local check. <b>Biggest takeaway:</b> adding a rule that can switch off at the right moment makes a system both safer and more flexible. <i>Edit this in your own voice before presenting.</i></p>
+<h2>Section 5: Reflection</h2>
+<p>I was interested in doing this project because I love interacting with video games, and with me learning how to create video games, and I wanted to apply what we have been learning in class with game design. It was very interesting though realizing how much this applies to other aspects in both Computer Science, and just the professional world. I feel that this is a very useful data structure that I will continue to learn outside of this class.</p>
 </section>
 
 <section class="card">
-<h2>Section 6: References &amp; Further Reading</h2>
+<h2>Section 6: References</h2>
 <ol class="refs" style="padding-left:2em">
-<li>Brélaz, D. (1979). “New methods to color the vertices of a graph.” <i>Communications of the ACM</i>, 22(4), 251–256. The classic paper on sequential vertex coloring with degree-based ordering.</li>
-<li>Dechter, R. (2003). <i>Constraint Processing.</i> Morgan Kaufmann Publishers. A standard textbook on constraint graphs, dynamic constraint satisfaction and local consistency checking.</li>
+<li>Brélaz, D. (1979). “New methods to color the vertices of a graph.” <i>Communications of the ACM</i>, 22(4), 251–256.</li>
+<li>Dechter, R. (2003). <i>Constraint Processing.</i> Morgan Kaufmann.</li>
 <li>Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., … Kiela, D. (2020). “Retrieval-augmented generation for knowledge-intensive NLP tasks.” <i>Advances in Neural Information Processing Systems</i>, 33.</li>
 <li>Edge, D., Trinh, H., Cheng, N., Bradley, J., Chao, A., Mody, A., … Larson, J. (2024). “From local to global: A Graph RAG approach to query-focused summarization.” <i>arXiv</i>:2404.16130.</li>
 </ol>
@@ -208,21 +207,21 @@ const isLocked=s=>s==="con"||s==="pre"||((s==="avl"||s==="brg")&&pts()<1);
 
 function say(kind,text){const m=$("msg");m.className=kind;m.textContent=text}
 function why(b,t,s){
-  if(b==="O")return "Locked: Elemental Convergence needs all 24 branch nodes unlocked. "+(24-U.size)+" still to go.";
-  if(s==="pre")return "Prerequisite required: Unlock "+nm(b,t-1)+" first.";
+  if(b==="O")return "Locked. Unlock all 24 branch nodes first ("+(24-U.size)+" to go).";
+  if(s==="pre")return "Unlock "+nm(b,t-1)+" first.";
   const bl=[...new Set(inc(b).filter(e=>e.on()&&has(oth(e,b),0)).map(e=>oth(e,b)))];
   return bl.map(x=>{
     const sis=x===(b^1);
     const steps=[0,1,2,3].filter(k=>!has(x,k)).map(k=>nm(x,k));
     if(!sis)[0,1,2,3].filter(k=>!has(x^1,k)).forEach(k=>steps.push(nm(x^1,k)));
-    return "Locked by anti-requisite conflict with "+B[x][0]+". Finish "+steps.join(" → ")+(sis?", and Dual Mastery will deactivate that edge to open "+B[b][0]+".":" so the "+B[x][0]+"/"+B[x^1][0]+" pair is mastered and the conflict edge deactivates.");
+    return "Blocked by "+B[x][0]+". Finish "+steps.join(" → ")+(sis?" and Dual Mastery will open "+B[b][0]+".":" so the "+B[x][0]+"/"+B[x^1][0]+" pair is mastered and the block lifts.");
   }).join(" ");
 }
 function click(b,t){
   const O=b==="O", s=O?omniSt():st(b,t), label=O?"Elemental Convergence":nm(b,t);
   if(s==="unl")return say("ok",label+" is already unlocked.");
   if(s==="avl"||s==="brg"){
-    if(pts()<1)return say("warn","No current skill points available. Increase your Level slider to gain more points.");
+    if(pts()<1)return say("warn","No skill points left. Raise the level to get more.");
     return unlock(b,t,label);
   }
   say("warn",why(b,t,s));
@@ -231,14 +230,14 @@ function unlock(b,t,label){
   const O=b==="O", key=O?"O":id(b,t);
   const nb=(!O&&t===0)?inc(b):[], act=nb.filter(e=>e.on()), bad=act.filter(e=>has(oth(e,b),0));
   const parentOk=O?U.size===24:(t===0||has(b,t-1));
-  if(!parentOk||bad.length){log.unshift("FAIL "+label+": "+(bad.length?"active conflict with "+bad.map(e=>B[oth(e,b)][0]).join(", "):"prerequisite missing"));return render()}
+  if(!parentOk||bad.length){log.unshift("FAIL "+label+": "+(bad.length?"conflicts with "+bad.map(e=>B[oth(e,b)][0]).join(", "):"prerequisite missing"));return render()}
   const before=E.map(e=>e.on());
   U.add(key);
   const freed=E.filter((e,i)=>before[i]&&!e.on()).map(e=>e.name);
-  log.unshift("PASS "+label+": "+(O?"counter |U|=24 → capstone allowed":(t>0?"parent "+nm(b,t-1)+" unlocked ✓; ":"root node ✓; ")+act.length+" active conflict edge(s) checked, 0 violations")+"; prerequisite order acyclic ✓; no illegal hybrid state ✓."+(freed.length?" Deactivated: "+freed.join(", ")+".":""));
+  log.unshift("PASS "+label+": "+(O?"all 24 nodes unlocked":(t>0?"parent "+nm(b,t-1)+" unlocked; ":"root node; ")+act.length+" active conflict edge(s) checked, none violated")+"."+(freed.length?" Deactivated: "+freed.join(", ")+".":""));
   log=log.slice(0,8);
   render();
-  say("ok","Unlocked "+label+"."+(freed.length?" Dual Mastery deactivated conflict edge(s): "+freed.join(", ")+".":""));
+  say("ok","Unlocked "+label+"."+(freed.length?" Deactivated: "+freed.join(", ")+".":""));
 }
 
 function nodeSvg(x,y,w,s,color,l1,l2,locked,onclick){
@@ -271,7 +270,7 @@ function render(){
   c[omniSt()]++;
   $("counts").innerHTML=Object.keys(ST).map(k=>`<span class="chip"><span class="dot" style="background:${ST[k][1]}"></span>${ST[k][0]}: <b>${c[k]}</b></span>`).join("");
   $("edges").innerHTML=E.map(e=>`<div>${e.name}: <b class="${e.on()?"on":"off"}">${e.on()?"Active":"Deactivated"}</b></div>`).join("");
-  $("log").innerHTML=(log.length?log:["Ready. No unlocks yet: all 15 conflict edges active, 0 violations."]).map(l=>`<li>${l}</li>`).join("");
+  $("log").innerHTML=(log.length?log:["Ready. No unlocks yet. All 15 conflict edges are active."]).map(l=>`<li>${l}</li>`).join("");
 }
 function act(g){
   const k=g.getAttribute("data-k");
@@ -281,14 +280,14 @@ $("tree").addEventListener("click",e=>{const g=e.target.closest("g[data-k]");if(
 $("tree").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest("g[data-k]");if(g){e.preventDefault();act(g)}}});
 $("lvl").addEventListener("input",e=>{
   const v=+e.target.value;
-  if(v<U.size){e.target.value=U.size;level=U.size;render();say("warn","You have spent "+U.size+" points, so the level cannot drop below "+U.size+". Use Reset Tree to start over.")}
+  if(v<U.size){e.target.value=U.size;level=U.size;render();say("warn","You've spent "+U.size+" points, so the level can't go below "+U.size+". Reset the tree to start over.")}
   else{level=v;render();say("",pts()+" skill point(s) available at level "+level+".")}
 });
-$("reset").addEventListener("click",()=>{U.clear();log=["Tree reset: all skills unlocked → 0, points restored for level "+level+"."];render();say("ok","Tree reset. All "+level+" skill point(s) restored.")});
+$("reset").addEventListener("click",()=>{U.clear();log=["Tree reset."];render();say("ok","Tree reset. All "+level+" point(s) restored.")});
 $("tog").addEventListener("click",()=>{
   const d=$("drawer"),o=d.classList.toggle("open");
   $("tog").setAttribute("aria-expanded",o);
-  $("tog").textContent=(o?"Hide":"Show")+" Discrete Math & Runtime Verification Inspector";
+  $("tog").textContent=(o?"Hide":"Show")+" Inspector";
 });
 render();
 </script>
